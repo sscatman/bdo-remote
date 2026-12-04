@@ -313,14 +313,10 @@
     function connectScreen() {
       const msg = document.getElementById("statusMsg");
       msg.textContent = "Moonlight 앱을 실행합니다...";
-      const isAndroid = /Android/i.test(navigator.userAgent);
-      if (isAndroid) {
-        window.location.href = "intent://#Intent;scheme=moonlight;package=com.limelight;end";
-      } else {
-        window.location.href = "moonlight://";
-      }
+      // 패키지명 강제 지정(com.limelight) 제거 -> 스토어 이동 없이 설치된 Moonlight 앱 직접 호출
+      window.location.href = "moonlight://";
       setTimeout(() => {
-        msg.textContent = "Moonlight가 안 열리면 스토어에서 Moonlight 앱을 먼저 설치해 주세요.";
+        msg.textContent = "앱이 자동으로 안 열리면 홈 화면에서 Moonlight 아이콘을 직접 눌러주세요.";
       }, 2000);
     }
 
