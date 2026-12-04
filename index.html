@@ -67,51 +67,53 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 26px;
+      gap: 24px;
       margin: auto 0;
     }
-    .circle-group {
-      display: flex;
-      gap: 20px;
-      justify-content: center;
-    }
-    .circle-btn {
-      width: 138px;
-      height: 138px;
+    .main-circle-btn {
+      width: 164px;
+      height: 164px;
       border-radius: 50%;
       border: none;
-      background-color: #9aa8b2;
+      background-color: #2563eb;
       color: #ffffff;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      font-size: 16px;
+      gap: 12px;
+      font-size: 18px;
       font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 8px 28px rgba(37, 99, 235, 0.35);
       transition: transform 0.12s ease, background-color 0.2s ease;
     }
-    .circle-btn:active { transform: scale(0.95); }
-    .circle-btn.active { background-color: #2563eb; }
-    .circle-btn svg { width: 34px; height: 34px; }
+    .main-circle-btn:active { transform: scale(0.95); background-color: #1d4ed8; }
+    .main-circle-btn svg { width: 42px; height: 42px; }
     .status-msg {
       font-size: 14px;
       color: #d1d5db;
       min-height: 20px;
       text-align: center;
+      line-height: 1.5;
     }
-    .btn-off {
+    .sub-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .pill-btn {
       background-color: #1f232a;
       color: #e5e7eb;
-      border: none;
-      padding: 12px 28px;
+      border: 1px solid #2b303b;
+      padding: 11px 20px;
       border-radius: 22px;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
     }
-    .btn-off:active { background-color: #2d333d; }
+    .pill-btn:active { background-color: #2d333d; }
     .btn-kbd-guide {
       background: none;
       border: none;
@@ -121,7 +123,7 @@
       align-items: center;
       gap: 6px;
       cursor: pointer;
-      margin-top: 4px;
+      margin-top: 2px;
     }
     .footer-note {
       text-align: center;
@@ -149,16 +151,22 @@
       border: 1px solid #2b303b;
     }
     .modal-title { font-size: 18px; font-weight: 700; margin-bottom: 16px; }
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 12px; color: #9ca3af; margin-bottom: 5px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; color: #9ca3af; margin-bottom: 6px; }
     .field input {
       width: 100%;
       background: #0f1115;
       border: 1px solid #2e3440;
       color: #fff;
-      padding: 10px 12px;
+      padding: 11px 12px;
       border-radius: 10px;
       font-size: 14px;
+    }
+    .hint-text {
+      font-size: 11px;
+      color: #6b7280;
+      margin-top: 4px;
+      line-height: 1.4;
     }
     .modal-actions {
       display: flex;
@@ -185,64 +193,47 @@
       <div class="pc-title" id="displayPcName">게임PC</div>
       <div class="status-badge" id="statusBadge">
         <span class="status-dot"></span>
-        <span id="statusText">상태 확인 중...</span>
+        <span id="statusText">연결 대기 중...</span>
       </div>
     </div>
     <button class="btn-settings" onclick="openSettings()">설정</button>
   </div>
 
   <div class="center-area">
-    <div class="circle-group">
-      <button class="circle-btn" id="btnWake" onclick="wakePC()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-          <path d="M12 2v10M18.36 6.64a9 9 0 1 1-12.73 0"/>
-        </svg>
-        <span>PC 켜기</span>
-      </button>
+    <button class="main-circle-btn" id="btnConnect" onclick="connectScreen()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="3" width="20" height="14" rx="2"/>
+        <path d="M8 21h8M12 17v4"/>
+      </svg>
+      <span>화면 연결</span>
+    </button>
 
-      <button class="circle-btn active" id="btnConnect" onclick="connectScreen()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="2" y="3" width="20" height="14" rx="2"/>
-          <path d="M8 21h8M12 17v4"/>
-        </svg>
-        <span>화면 연결</span>
-      </button>
+    <div class="status-msg" id="statusMsg">항상 켜짐 모드 · 바로 화면에 연결할 수 있어요.</div>
+
+    <div class="sub-actions">
+      <button class="pill-btn" onclick="openSunshineAdmin()">PIN 입력 / 재시작</button>
+      <button class="pill-btn" onclick="copyTailscaleIp()">IP 주소 복사</button>
     </div>
 
-    <div class="status-msg" id="statusMsg">설정에서 내 PC 정보를 먼저 입력해 주세요.</div>
-
-    <button class="btn-off" onclick="shutdownPC()">PC 끄기</button>
-
     <button class="btn-kbd-guide" onclick="showKbdTip()">
-      ⌨️ 키보드 버튼 켜기
+      ⌨️ 키보드 · ESC 조작법 보기
     </button>
   </div>
 
-  <div class="footer-note">Made by scatman · Tailscale + Moonlight 연동</div>
+  <div class="footer-note">Made by scatman · 상시 가동 직결 모드</div>
 
   <!-- 설정 팝업 -->
   <div class="modal-bg" id="settingsModal">
     <div class="modal-box">
-      <div class="modal-title">내 원격 PC 설정</div>
+      <div class="modal-title">내 게임 PC 설정</div>
       <div class="field">
         <label>PC 표시 이름</label>
         <input type="text" id="cfgName" placeholder="예: 게임PC" />
       </div>
       <div class="field">
-        <label>미니 PC 주소 (Tailscale HTTPS 주소 또는 IP:5000)</label>
-        <input type="text" id="cfgMiniUrl" placeholder="예: https://minipc.tailxxxx.ts.net" />
-      </div>
-      <div class="field">
-        <label>집 메인 PC 내부 IP (켜짐 확인용)</label>
-        <input type="text" id="cfgTargetIp" placeholder="예: 192.168.0.3" />
-      </div>
-      <div class="field">
-        <label>집 메인 PC MAC 주소 (전원 켜기용)</label>
-        <input type="text" id="cfgMac" placeholder="예: 60-CD-84-D8-30-F7" />
-      </div>
-      <div class="field">
-        <label>보안 비밀번호 (미니 PC 설정과 동일하게 입력)</label>
-        <input type="password" id="cfgToken" placeholder="예: 1234" />
+        <label>집 컴퓨터 Tailscale IP 주소 (100.x.x.x)</label>
+        <input type="text" id="cfgTsIp" placeholder="예: 100.85.120.44" />
+        <div class="hint-text">집 PC 설치 도우미의 [내 집 컴퓨터 IP 주소 확인/복사] 버튼으로 확인할 수 있습니다.</div>
       </div>
       <div class="modal-actions">
         <button class="btn-cancel" onclick="closeSettings()">닫기</button>
@@ -252,13 +243,10 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "bdo_remote_cfg_v1";
+    const STORAGE_KEY = "bdo_remote_direct_v2";
     let config = {
       name: "게임PC",
-      miniUrl: "",
-      targetIp: "192.168.0.3",
-      mac: "60-CD-84-D8-30-F7",
-      token: "1234"
+      tsIp: ""
     };
 
     function loadConfig() {
@@ -267,19 +255,16 @@
         try { config = { ...config, ...JSON.parse(saved) }; } catch (e) {}
       }
       document.getElementById("displayPcName").textContent = config.name || "게임PC";
-      if (!config.miniUrl) {
+      if (!config.tsIp) {
         openSettings();
       } else {
-        checkStatus();
+        checkPcAlive();
       }
     }
 
     function openSettings() {
       document.getElementById("cfgName").value = config.name;
-      document.getElementById("cfgMiniUrl").value = config.miniUrl;
-      document.getElementById("cfgTargetIp").value = config.targetIp;
-      document.getElementById("cfgMac").value = config.mac;
-      document.getElementById("cfgToken").value = config.token;
+      document.getElementById("cfgTsIp").value = config.tsIp;
       document.getElementById("settingsModal").classList.add("open");
     }
 
@@ -288,97 +273,72 @@
     }
 
     function saveSettings() {
-      let url = document.getElementById("cfgMiniUrl").value.trim().replace(/\/+$/, "");
-      if (url && !url.startsWith("http")) url = "https://" + url;
-
       config = {
         name: document.getElementById("cfgName").value.trim() || "게임PC",
-        miniUrl: url,
-        targetIp: document.getElementById("cfgTargetIp").value.trim(),
-        mac: document.getElementById("cfgMac").value.trim(),
-        token: document.getElementById("cfgToken").value.trim()
+        tsIp: document.getElementById("cfgTsIp").value.trim()
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
       document.getElementById("displayPcName").textContent = config.name;
       closeSettings();
       document.getElementById("statusMsg").textContent = "설정이 저장되었습니다.";
-      checkStatus();
+      checkPcAlive();
     }
 
-    async function checkStatus() {
-      if (!config.miniUrl) return;
+    // 추가 서버 없이 Sunshine 기본 웹포트(47990) 응답 여부로 메인 PC 온라인 감지
+    async function checkPcAlive() {
+      if (!config.tsIp) return;
       const badge = document.getElementById("statusBadge");
       const text = document.getElementById("statusText");
       const msg = document.getElementById("statusMsg");
-      try {
-        const res = await fetch(`${config.miniUrl}/status?ip=${encodeURIComponent(config.targetIp)}&token=${encodeURIComponent(config.token)}`);
-        const data = await res.json();
-        if (data.online) {
-          badge.className = "status-badge online";
-          text.textContent = "켜져 있음";
-          msg.textContent = "이미 켜져 있어요.";
-        } else {
-          badge.className = "status-badge offline";
-          text.textContent = "꺼져 있음";
-          msg.textContent = "전원이 꺼져 있습니다. [PC 켜기]를 눌러주세요.";
-        }
-      } catch (e) {
-        badge.className = "status-badge";
-        text.textContent = "미니PC 미연결";
-        msg.textContent = "스마트폰 Tailscale 앱이 켜져 있는지 확인하세요.";
-      }
-    }
 
-    async function wakePC() {
-      if (!config.miniUrl) return openSettings();
-      const msg = document.getElementById("statusMsg");
-      msg.textContent = "전원 켜기 신호(WOL)를 보내는 중...";
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3000);
+
       try {
-        const res = await fetch(`${config.miniUrl}/wake`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ mac: config.mac, ip: config.targetIp, token: config.token })
-        });
-        const data = await res.json();
-        msg.textContent = data.message || "전원 신호를 보냈습니다! 약 30초 후 켜집니다.";
+        await fetch(`https://${config.tsIp}:47990`, { mode: "no-cors", signal: controller.signal });
+        clearTimeout(timer);
+        badge.className = "status-badge online";
+        text.textContent = "켜져 있음";
+        msg.textContent = "메인 PC가 온라인 상태입니다. 바로 연결하세요!";
       } catch (e) {
-        msg.textContent = "전송 실패: Tailscale 연결 및 미니PC 주소를 확인하세요.";
+        clearTimeout(timer);
+        badge.className = "status-badge offline";
+        text.textContent = "연결 확인 필요";
+        msg.textContent = "스마트폰 Tailscale VPN이 켜져 있는지 확인하세요.";
       }
     }
 
     function connectScreen() {
       document.getElementById("statusMsg").textContent = "Moonlight 앱을 실행합니다...";
-      // 안드로이드/iOS Moonlight 앱 스킴 호출 시도
       window.location.href = "moonlight://";
       setTimeout(() => {
-        document.getElementById("statusMsg").textContent = "Moonlight 앱이 열리지 않으면 직접 실행해 주세요.";
+        document.getElementById("statusMsg").textContent = "Moonlight에서 집 PC를 선택해 접속하세요.";
       }, 1500);
     }
 
-    async function shutdownPC() {
-      if (!config.miniUrl) return openSettings();
-      if (!confirm("정말 집 컴퓨터의 전원을 끄시겠습니까?")) return;
-      const msg = document.getElementById("statusMsg");
-      msg.textContent = "원격 종료 신호를 보내는 중...";
-      try {
-        const res = await fetch(`${config.miniUrl}/shutdown`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ip: config.targetIp, token: config.token })
-        });
-        const data = await res.json();
-        msg.textContent = data.message || "종료 명령을 전송했습니다.";
-      } catch (e) {
-        msg.textContent = "종료 요청 실패: 미니PC 연결을 확인하세요.";
-      }
+    function openSunshineAdmin() {
+      if (!config.tsIp) return openSettings();
+      window.open(`https://${config.tsIp}:47990`, "_blank");
+    }
+
+    function copyTailscaleIp() {
+      if (!config.tsIp) return openSettings();
+      navigator.clipboard.writeText(config.tsIp).then(() => {
+        document.getElementById("statusMsg").textContent = `IP(${config.tsIp})가 복사되었습니다! Moonlight [+]에 붙여넣으세요.`;
+      });
     }
 
     function showKbdTip() {
-      alert("💡 원격 화면에서 키보드/ESC 꺼내는 법\n\n1. 화면 아무 곳이나 [세 손가락으로 동시 터치]하면 가상 키보드가 올라옵니다.\n2. 갤럭시 뒤로가기 제스처(화면 끝 스와이프)는 PC의 [ESC] 키로 동작합니다.");
+      alert(
+        "💡 원격 화면 조작 꿀팁\n\n" +
+        "1. 가상 키보드 열기: 화면 아무 곳이나 [세 손가락 동시 터치]\n" +
+        "2. ESC 키 누르기: 스마트폰 뒤로가기 제스처(가장자리 스와이프)\n" +
+        "3. PC 전원 끄기/재부팅: 원격 화면 안의 윈도우 시작 버튼에서 직접 종료"
+      );
     }
 
     loadConfig();
-    setInterval(checkStatus, 5000);
+    setInterval(checkPcAlive, 6000);
   </script>
 </body>
 </html>
