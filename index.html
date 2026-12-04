@@ -211,7 +211,7 @@
     <div class="status-msg" id="statusMsg">항상 켜짐 모드 · 바로 화면에 연결할 수 있어요.</div>
 
     <div class="sub-actions">
-      <button class="pill-btn" onclick="openSunshineAdmin()">PIN 입력 / 재시작</button>
+      <button class="pill-btn" onclick="openSunshineAdmin()">PIN 입력 / 관리창</button>
       <button class="pill-btn" onclick="copyTailscaleIp()">IP 주소 복사</button>
     </div>
 
@@ -221,6 +221,22 @@
   </div>
 
   <div class="footer-note">Made by scatman · 상시 가동 직결 모드</div>
+
+  <!-- 안내 메시지 박스 (alert 대체) -->
+  <div class="modal-bg" id="tipModal" onclick="closeTipModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-title">💡 원격 화면 조작 꿀팁</div>
+      <div class="hint-text" style="color:#e5e7eb; font-size:13px; line-height:1.7;">
+        1. <b>가상 키보드 열기:</b> 화면 아무 곳이나 [세 손가락 동시 터치]<br/>
+        2. <b>ESC 키 누르기:</b> 스마트폰 뒤로가기 제스처(가장자리 스와이프)<br/>
+        3. <b>PC 종료/재부팅:</b> 원격 화면 안의 윈도우 시작 버튼에서 종료<br/>
+        4. <b>초기 연결 순서:</b> Tailscale 앱 스위치를 먼저 켠 뒤 [화면 연결] 터치
+      </div>
+      <div class="modal-actions">
+        <button class="btn-save" onclick="closeTipModal()">확인</button>
+      </div>
+    </div>
+  </div>
 
   <!-- 설정 팝업 -->
   <div class="modal-bg" id="settingsModal">
@@ -258,7 +274,7 @@
       if (!config.tsIp) {
         openSettings();
       } else {
-        checkPcAlive();
+        updateReadyState();
       }
     }
 
@@ -281,39 +297,31 @@
       document.getElementById("displayPcName").textContent = config.name;
       closeSettings();
       document.getElementById("statusMsg").textContent = "설정이 저장되었습니다.";
-      checkPcAlive();
+      updateReadyState();
     }
 
-    // 추가 서버 없이 Sunshine 기본 웹포트(47990) 응답 여부로 메인 PC 온라인 감지
-    async function checkPcAlive() {
+    function updateReadyState() {
       if (!config.tsIp) return;
       const badge = document.getElementById("statusBadge");
       const text = document.getElementById("statusText");
       const msg = document.getElementById("statusMsg");
-
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 3000);
-
-      try {
-        await fetch(`https://${config.tsIp}:47990`, { mode: "no-cors", signal: controller.signal });
-        clearTimeout(timer);
-        badge.className = "status-badge online";
-        text.textContent = "켜져 있음";
-        msg.textContent = "메인 PC가 온라인 상태입니다. 바로 연결하세요!";
-      } catch (e) {
-        clearTimeout(timer);
-        badge.className = "status-badge offline";
-        text.textContent = "연결 확인 필요";
-        msg.textContent = "스마트폰 Tailscale VPN이 켜져 있는지 확인하세요.";
-      }
+      badge.className = "status-badge online";
+      text.textContent = "켜져 있음 (대기중)";
+      msg.textContent = `대상 IP: ${config.tsIp} · Tailscale 연결 후 화면 연결을 누르세요.`;
     }
 
     function connectScreen() {
-      document.getElementById("statusMsg").textContent = "Moonlight 앱을 실행합니다...";
-      window.location.href = "moonlight://";
+      const msg = document.getElementById("statusMsg");
+      msg.textContent = "Moonlight 앱을 실행합니다...";
+      const isAndroid = /Android/i.test(navigator.userAgent);
+      if (isAndroid) {
+        window.location.href = "intent://#Intent;scheme=moonlight;package=com.limelight;end";
+      } else {
+        window.location.href = "moonlight://";
+      }
       setTimeout(() => {
-        document.getElementById("statusMsg").textContent = "Moonlight에서 집 PC를 선택해 접속하세요.";
-      }, 1500);
+        msg.textContent = "Moonlight가 안 열리면 스토어에서 Moonlight 앱을 먼저 설치해 주세요.";
+      }, 2000);
     }
 
     function openSunshineAdmin() {
@@ -323,22 +331,24 @@
 
     function copyTailscaleIp() {
       if (!config.tsIp) return openSettings();
-      navigator.clipboard.writeText(config.tsIp).then(() => {
-        document.getElementById("statusMsg").textContent = `IP(${config.tsIp})가 복사되었습니다! Moonlight [+]에 붙여넣으세요.`;
-      });
+      const temp = document.createElement("textarea");
+      temp.value = config.tsIp;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+      document.getElementById("statusMsg").textContent = `IP(${config.tsIp}) 복사 완료! Moonlight [+]에 붙여넣으세요.`;
     }
 
     function showKbdTip() {
-      alert(
-        "💡 원격 화면 조작 꿀팁\n\n" +
-        "1. 가상 키보드 열기: 화면 아무 곳이나 [세 손가락 동시 터치]\n" +
-        "2. ESC 키 누르기: 스마트폰 뒤로가기 제스처(가장자리 스와이프)\n" +
-        "3. PC 전원 끄기/재부팅: 원격 화면 안의 윈도우 시작 버튼에서 직접 종료"
-      );
+      document.getElementById("tipModal").classList.add("open");
+    }
+
+    function closeTipModal() {
+      document.getElementById("tipModal").classList.remove("open");
     }
 
     loadConfig();
-    setInterval(checkPcAlive, 6000);
   </script>
 </body>
 </html>
